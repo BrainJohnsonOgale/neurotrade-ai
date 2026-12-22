@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEUROTRADE AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1b;color:#edf3ff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#101a2c;border-bottom:1px solid #26344b}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px}
+.logo span{color:#36d6a0}
+.sub{color:#8292aa;font-size:12px;margin-top:6px}
+main{padding:17px;max-width:850px;margin:auto}
+.card{background:#111d30;border:1px solid #263650;border-radius:15px;padding:17px;margin-bottom:15px}
+h2{font-size:16px;margin:0 0 15px}
+.muted{color:#8d9db5;font-size:12px}
+.balance{font-size:30px;font-weight:bold;margin:10px 0}
+.green{color:#39d6a0}.red{color:#ff7180}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0b1526;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:20px;margin-top:7px}
+button,select{border:0;border-radius:9px;padding:12px;background:#35d6a0;color:#07151a;font-weight:bold}
+button{cursor:pointer}
+button.secondary{background:#243550;color:#fff}
+button.danger{background:#ff7180;color:#1a0910}
+select{background:#243550;color:white;width:100%;margin:8px 0}
+.market{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #25334a;font-size:14px}
+.market:last-child{border:0}
+.signal{font-size:12px;color:#39d6a0}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #263650}
+th{color:#8d9db5}
+.notice{font-size:11px;line-height:1.6;color:#9aabc3}
+footer{text-align:center;color:#73839a;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">NEUROTRADE <span>AI</span></div>
+ <div class="sub">INTELLIGENT MULTI-MARKET PAPER TRADING</div>
+</header>
+<main>
+ <section class="card">
+  <div class="muted">VIRTUAL ACCOUNT BALANCE</div>
+  <div class="balance" id="balance">$10,000.00</div>
+  <div class="grid">
+   <div class="stat"><span class="muted">Total P/L</span><strong id="pnl" class="green">$0.00</strong></div>
+   <div class="stat"><span class="muted">Open positions</span><strong id="open">0</strong></div>
+   <div class="stat"><span class="muted">Closed trades</span><strong id="closed">0</strong></div>
+   <div class="stat"><span class="muted">Win rate</span><strong id="winrate">0%</strong></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>Market Watch</h2>
+  <div id="markets"></div>
+ </section>
+
+ <section class="card">
+  <h2>AI Strategy Simulator</h2>
+  <p class="muted">Choose a market and simulate a paper trade.</p>
+  <select id="asset">
+   <option value="BTC">Bitcoin / USD</option>
+   <option value="ETH">Ethereum / USD</option>
+   <option value="EUR">EUR / USD</option>
+   <option value="GOLD">Gold / USD</option>
+  </select>
+  <select id="risk">
+   <option value="0.5">Risk per trade: 0.5%</option>
+   <option value="1">Risk per trade: 1%</option>
+   <option value="1.5">Risk per trade: 1.5%</option>
+  </select>
+  <div class="muted" id="analysis">Market analysis initializing...</div>
+  <div class="actions">
+   <button onclick="trade('BUY')">Paper Buy</button>
+   <button class="danger" onclick="trade('SELL')">Paper Sell</button>
+  </div>
+  <p class="notice">Signals are illustrative educational heuristics, not validated AI predictions.</p>
+ </section>
+
+ <section class="card">
+  <h2>Open Positions</h2>
+  <div id="positions" class="muted">No open positions.</div>
+ </section>
+
+ <section class="card">
+  <h2>Trade History</h2>
+  <div style="overflow-x:auto">
+   <table>
+    <thead><tr><th>Market</th><th>Side</th><th>Entry</th><th>P/L</th></tr></thead>
+    <tbody id="history"><tr><td colspan="4">No completed trades yet.</td></tr></tbody>
+   </table>
+  </div>
+  <button class="secondary" onclick="exportCSV()">Export CSV</button>
+ </section>
+
+ <section class="card">
+  <h2>Automation Control</h2>
+  <p class="muted" id="botstatus">Paper trading automation is OFF.</p>
+  <button id="botbutton" onclick="toggleBot()">Start Paper Automation</button>
+  <p class="notice">Automation is simulated. It does not place real orders or connect to an exchange.</p>
+ </section>
+
+ <section class="card">
+  <h2>System Information</h2>
+  <p class="notice">Version 0.1.0<br>
+  Mode: Paper trading<br>
+  Price feed: Synthetic simulation<br>
+  Execution: Virtual only<br>
+  Real-money trading: Disabled</p>
+ </section>
+</main>
+<footer>NEUROTRADE AI © 2026 · Trade intelligently. Manage risk.</footer>
+
+<script>
+const assets={
+ BTC:{name:"BTC/USD",price:95000},
+ ETH:{name:"ETH/USD",price:3300},
+ EUR:{name:"EUR/USD",price:1.08},
+ GOLD:{name:"GOLD/USD",price:2650}
+};
+let balance=10000,starting=10000,positions=[],history=[],bot=false;
+let prices={};
+Object.keys(assets).forEach(k=>prices[k]=assets[k].price);
+
+function money(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function changePrices(){
+ Object.keys(prices).forEach(k=>{
+  prices[k]*=1+(Math.random()-.49)*.0015;
+ });
+ render();
+}
+function render(){
+ document.getElementById("balance").textContent=money(balance);
+ let realized=history.reduce((s,t)=>s+t.pnl,0);
+ let unreal=positions.reduce((s,p)=>s+(prices[p.asset]-p.entry)*(p.side==="BUY"?1:-1)*p.units,0);
+ let total=realized+unreal;
+ let pnl=document.getElementById("pnl");
+ pnl.textContent=money(total);
+ pnl.className=total>=0?"green":"red";
+ document.getElementById("open").textContent=positions.length;
+ document.getElementById("closed").textContent=history.length;
+ let wins=history.filter(t=>t.pnl>0).length;
+ document.getElementById("winrate").textContent=history.length?Math.round(wins/history.length*100)+"%":"0%";
+ document.getElementById("markets").innerHTML=Object.keys(assets).map(k=>
+ `<div class="market"><span>${assets[k].name}</span><strong>${money(prices[k])}</strong></div>`
+ ).join("");
+ document.getElementById("positions").innerHTML=positions.length?positions.map((p,i)=>
+ `<div class="market"><span>${assets[p.asset].name} · ${p.side}<br><small class="muted">Entry ${money(p.entry)}</small></span><span><strong>${money((prices[p.asset]-p.entry)*(p.side==="BUY"?1:-1)*p.units)}</strong><br><button class="secondary" onclick="closeTrade(${i})">Close</button></span></div>`
+ ).join(""):"No open positions.";
+ document.getElementById("history").innerHTML=history.length?history.slice().reverse().map(t=>
+ `<tr><td>${assets[t.asset].name}</td><td>${t.side}</td><td>${money(t.entry)}</td><td class="${t.pnl>=0?"green":"red"}">${money(t.pnl)}</td></tr>`
+ ).join(""):'<tr><td colspan="4">No completed trades yet.</td></tr>';
+ analyze();
+}
+function analyze(){
+ let k=document.getElementById("asset").value;
+ let direction=prices[k]>assets[k].price?"Bullish":"Bearish";
+ document.getElementById("analysis").textContent=
+ "Illustrative price movement: "+direction+". Current simulated price: "+money(prices[k])+".";
+}
+function trade(side){
+ let k=document.getElementById("asset").value;
+ let risk=Number(document.getElementById("risk").value)/100;
+ let riskAmount=balance*risk;
+ let units=riskAmount/(prices[k]*.02);
+ if(balance<=0||units<=0)return alert("Insufficient virtual balance.");
+ positions.push({asset:k,side,entry:prices[k],units:units});
+ render();
+}
+function closeTrade(i){
+ let p=positions[i];
+ let pnl=(prices[p.asset]-p.entry)*(p.side==="BUY"?1:-1)*p.units;
+ balance+=pnl;
+ history.push({asset:p.asset,side:p.side,entry:p.entry,pnl:pnl});
+ positions.splice(i,1);
+ render();
+}
+function toggleBot(){
+ bot=!bot;
+ document.getElementById("botstatus").textContent=bot?
+ "Paper automation is ON. Simulated trades may open.":"Paper trading automation is OFF.";
+ document.getElementById("botbutton").textContent=bot?"Pause Automation":"Start Paper Automation";
+}
+function exportCSV(){
+ let rows=["Market,Side,Entry,Profit/Loss"];
+ history.forEach(t=>rows.push(`${assets[t.asset].name},${t.side},${t.entry},${t.pnl}`));
+ let blob=new Blob([rows.join("\n")],{type:"text/csv"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="neurotrade-history.csv";a.click();
+}
+setInterval(()=>{
+ changePrices();
+ if(bot&&positions.length<3&&Math.random()<.2){
+  let keys=Object.keys(assets),k=keys[Math.floor(Math.random()*keys.length)];
+  positions.push({asset:k,side:Math.random()>.5?"BUY":"SELL",entry:prices[k],units:balance*.005/prices[k]});
+ }
+},3000);
+document.getElementById("asset").addEventListener("change",analyze);
+render();
+</script>
+</body>
+</html>
