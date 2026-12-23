@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>OGMTrade AI | v0.4.2</title>
+<title>OGMTrade AI | v0.5.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#eef3ff;font-family:Arial,sans-serif}
@@ -61,6 +61,14 @@ footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
 .scanner-card h3{margin:0 0 8px;font-size:14px}
 
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.chart-wrap{background:#0b1424;border:1px solid #263650;border-radius:12px;padding:10px;overflow:hidden}
+#candleChart{display:block;width:100%;height:260px}
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.risk-box{background:#0b1424;border:1px solid #263650;border-radius:9px;padding:12px;min-width:0}
+.risk-box strong{display:block;margin-top:6px;font-size:15px;overflow-wrap:anywhere}
+.small-label{font-size:11px;color:#98a9c2}
+input[type=number]{max-width:100%;width:100%}
 </style>
 </head>
 <body>
@@ -69,7 +77,7 @@ footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
   <div class="logo">OGMTRADE <span>AI</span></div>
   <div class="muted">BY OGALE MICHAEL</div>
  </div>
- <div class="version">VERSION 0.4.2 · MULTI-TIMEFRAME INTELLIGENCE</div>
+ <div class="version">VERSION 0.5.0 · ADVANCED TRADING INTELLIGENCE</div>
 </header>
 <main>
  <h1>AI Market Intelligence Dashboard</h1>
@@ -112,8 +120,37 @@ footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
   <h2>Market Opportunity Scanner</h2>
   <div class="muted">Compares all four tracked assets across the eight timeframes.</div>
   <div id="opportunityScanner" class="grid" style="margin-top:13px"><div class="signal-card">Waiting for scan...</div></div>
-  <div class="notice">Version 0.4.2 identifies and ranks potential setups only. Automatic paper execution, stop-loss/target simulation and backtesting are planned for later versions. No live orders are placed.</div>
+  <div class="notice">Version 0.5.0 adds charting, risk planning and paper-trade controls. Signals are educational and do not guarantee results. No live orders are placed.</div>
  </section>
+
+ <section class="panel">
+  <h2>Advanced Chart & Market Structure</h2>
+  <div class="row">
+   <select id="chartAsset"><option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option><option value="BNBUSDT">BNB/USDT</option><option value="SOLUSDT">SOL/USDT</option></select>
+   <select id="chartInterval"><option>1m</option><option>3m</option><option>5m</option><option selected>15m</option><option>30m</option><option>1h</option><option>4h</option><option>1d</option></select>
+   <button class="secondary" onclick="loadChart()">LOAD CHART</button>
+  </div>
+  <div class="muted" id="chartStatus" style="margin:12px 0">Loading chart data...</div>
+  <div class="chart-wrap"><canvas id="candleChart" width="900" height="300"></canvas></div>
+  <div class="risk-grid"><div class="risk-box"><span class="small-label">Last close</span><strong id="chartClose">—</strong></div><div class="risk-box"><span class="small-label">Recent support</span><strong id="chartSupport">—</strong></div><div class="risk-box"><span class="small-label">Recent resistance</span><strong id="chartResistance">—</strong></div></div>
+  <div class="notice">Candles show recent public exchange data. Support/resistance are simple recent-window estimates, not guaranteed price barriers.</div>
+ </section>
+ <section class="panel">
+  <h2>Trade Risk & Target Planner</h2>
+  <div class="muted">Build a hypothetical trade plan from a selected asset and entry price. This calculator does not place orders.</div>
+  <div class="row" style="margin-top:13px"><select id="riskAsset"><option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option><option value="BNBUSDT">BNB/USDT</option><option value="SOLUSDT">SOL/USDT</option></select><button class="secondary" onclick="useMarketEntry()">USE LIVE PRICE</button></div>
+  <div class="risk-grid">
+   <label><span class="small-label">Direction</span><select id="riskSide"><option value="long">BUY / LONG</option><option value="short">SELL / SHORT</option></select></label>
+   <label><span class="small-label">Entry price ($)</span><input id="riskEntry" type="number" min="0" step="any" placeholder="Entry price"></label>
+   <label><span class="small-label">Stop-loss ($)</span><input id="riskStop" type="number" min="0" step="any" placeholder="Stop price"></label>
+   <label><span class="small-label">Account size ($)</span><input id="riskBalance" type="number" min="1" value="10000"></label>
+   <label><span class="small-label">Risk per trade (%)</span><input id="riskPercent" type="number" min="0.1" max="5" step="0.1" value="1"></label>
+  </div>
+  <div class="actions"><button class="buy" onclick="calculateRisk()">CALCULATE RISK & TARGETS</button></div>
+  <div class="risk-grid" id="riskResults"><div class="risk-box">Enter an entry and stop-loss, then calculate your plan.</div></div>
+  <div class="notice">Position size is estimated from the chosen account risk and entry-to-stop distance. Targets are illustrative at 1R, 2R and 3R. Fees, slippage and gaps are excluded. Never treat the calculator as a guarantee.</div>
+ </section>
+
  <section class="panel">
   <h2>Paper Trading Simulator</h2>
   <div class="row">
@@ -146,9 +183,9 @@ footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
   </table></div>
  </section>
  <div class="notice"><strong>OGMTrade AI — Development Notice</strong><br>
- Version 0.4.2 provides live public crypto prices and rule-based multi-timeframe technical analysis using RSI, MACD and EMA indicators, plus virtual paper trading. It does not use a trained AI prediction model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
+ Version 0.5.0 provides live public crypto prices, rule-based multi-timeframe analysis, charting and virtual risk planning. It does not use a trained AI prediction model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
 </main>
-<footer>OGMTrade AI v0.4.2 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
+<footer>OGMTrade AI v0.5.0 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
 
 <script>
 const assets=[
@@ -341,11 +378,43 @@ function renderHistory(){
  history.slice(0,20).map(t=>`<tr><td>${t.time}</td><td>${t.asset}</td><td>${t.action}</td><td>${t.amount}</td></tr>`).join(""):
  '<tr><td colspan="4">No trades recorded.</td></tr>';
 }
+
+async function loadChart(){
+ const symbol=document.getElementById("chartAsset").value,tf=document.getElementById("chartInterval").value,status=document.getElementById("chartStatus");
+ status.textContent="Loading "+symbol+" "+tf+" candles...";
+ try{
+  const r=await fetch("https://data-api.binance.vision/api/v3/klines?symbol="+symbol+"&interval="+tf+"&limit=60");
+  if(!r.ok)throw new Error("Chart data request failed");
+  const rows=await r.json();const candles=rows.map(x=>({open:+x[1],high:+x[2],low:+x[3],close:+x[4]}));
+  drawCandles(candles);const tail=candles.slice(-20);
+  document.getElementById("chartClose").textContent=money(candles[candles.length-1].close);
+  document.getElementById("chartSupport").textContent=money(Math.min(...tail.map(x=>x.low)));
+  document.getElementById("chartResistance").textContent=money(Math.max(...tail.map(x=>x.high)));
+  status.textContent="Showing "+candles.length+" recent candles · "+symbol+" · "+tf;
+ }catch(e){status.textContent="Chart unavailable: "+e.message+". Check your connection and try again.";}
+}
+function drawCandles(data){
+ const canvas=document.getElementById("candleChart"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ const lo=Math.min(...data.map(x=>x.low)),hi=Math.max(...data.map(x=>x.high)),pad=(hi-lo)*.08||1,min=lo-pad,max=hi+pad;
+ const y=v=>h-20-(v-min)/(max-min)*(h-40),step=w/data.length,cw=Math.max(3,step*.55);
+ ctx.strokeStyle="#263650";ctx.lineWidth=1;for(let i=1;i<5;i++){let yy=i*h/5;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+ data.forEach((c,i)=>{const x=i*step+step/2,up=c.close>=c.open,color=up?"#55e6a5":"#ff7185";ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();const top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close));ctx.fillRect(x-cw/2,top,cw,Math.max(1,bottom-top));});
+ ctx.fillStyle="#98a9c2";ctx.font="12px Arial";ctx.fillText(max.toFixed(2),8,14);ctx.fillText(min.toFixed(2),8,h-5);
+}
+function useMarketEntry(){const s=document.getElementById("riskAsset").value,p=prices[s];if(!p){alert("Live price is not available yet.");return;}document.getElementById("riskEntry").value=p.price.toFixed(6);}
+function calculateRisk(){
+ const side=document.getElementById("riskSide").value,entry=Number(document.getElementById("riskEntry").value),stop=Number(document.getElementById("riskStop").value),balance=Number(document.getElementById("riskBalance").value),pct=Number(document.getElementById("riskPercent").value);
+ const valid=entry>0&&stop>0&&balance>0&&pct>0&&pct<=5&&(side==="long"?stop<entry:stop>entry);
+ const out=document.getElementById("riskResults");if(!valid){out.innerHTML='<div class="risk-box"><strong class="yellow">Check your inputs</strong><span class="small-label">For LONG, stop-loss must be below entry. For SHORT, it must be above entry. Risk must be between 0 and 5%.</span></div>';return;}
+ const distance=Math.abs(entry-stop),riskCash=balance*pct/100,qty=riskCash/distance,targets=[1,2,3].map(r=>side==="long"?entry+distance*r:entry-distance*r);
+ out.innerHTML='<div class="risk-box"><span class="small-label">Maximum planned loss</span><strong>'+money(riskCash)+'</strong></div><div class="risk-box"><span class="small-label">Estimated position size</span><strong>'+qty.toFixed(6)+'</strong></div><div class="risk-box"><span class="small-label">Position value</span><strong>'+money(qty*entry)+'</strong></div><div class="risk-box"><span class="small-label">Risk / reward</span><strong>1 : 1 / 1 : 2 / 1 : 3</strong></div>'+targets.map((t,i)=>'<div class="risk-box"><span class="small-label">Take-profit TP'+(i+1)+' ('+(i+1)+'R)</span><strong>'+money(t)+'</strong></div>').join("");
+}
+
 function resetAccount(){
  if(!confirm("Reset your virtual account and erase its trading history?"))return;
  account=10000;holdings={};history=[];renderAccount();renderPositions();renderHistory();
 }
-refreshMarkets();refreshAnalysis();
+refreshMarkets();refreshAnalysis();loadChart();
 setInterval(refreshMarkets,15000);
 setInterval(refreshAnalysis,300000);
 renderAccount();
