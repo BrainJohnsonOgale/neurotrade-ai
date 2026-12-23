@@ -1,59 +1,69 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>NEUROTRADE AI | v0.2.0</title>
+<title>OGMTrade AI | v0.3.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#eef3ff;font-family:Arial,sans-serif}
-header{padding:22px 5%;background:#101a2b;border-bottom:1px solid #263650;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:22px;font-weight:800;color:#55e6c1}
+header{padding:20px 5%;background:#101a2b;border-bottom:1px solid #263650;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800;color:#55e6c1;letter-spacing:.3px}
 .logo span{color:white}
 .version{font-size:11px;color:#9aabc4}
-main{max-width:1100px;margin:auto;padding:25px 5%}
-h1{font-size:27px;margin-bottom:8px}
+main{max-width:1150px;margin:auto;padding:25px 5%}
+h1{font-size:27px;margin:0 0 8px}
 .sub{color:#98a9c2;font-size:14px;line-height:1.6}
 .status{display:inline-flex;align-items:center;gap:8px;color:#55e6c1;font-size:12px;margin:15px 0}
-.dot{width:8px;height:8px;border-radius:50%;background:#55e6c1}
+.dot{width:8px;height:8px;border-radius:50%;background:#f5c45e}
 .panel{background:#111d30;border:1px solid #263650;border-radius:15px;padding:19px;margin:16px 0}
 .panel h2{font-size:16px;margin:0 0 15px}
 .balance{font-size:30px;font-weight:800;margin:8px 0;color:#55e6c1}
-.muted{color:#98a9c2;font-size:12px}
+.muted{color:#98a9c2;font-size:12px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
 .coin{background:#0b1424;border:1px solid #263650;border-radius:12px;padding:16px}
-.coin-top{display:flex;justify-content:space-between;font-weight:bold}
+.coin-top{display:flex;justify-content:space-between;gap:8px;font-weight:bold}
 .symbol{color:#9aabc4;font-size:12px}
 .price{font-size:23px;font-weight:700;margin:17px 0 7px}
 .change{font-size:13px}
-.green{color:#55e6a5}
-.red{color:#ff7185}
+.green{color:#55e6a5}.red{color:#ff7185}.yellow{color:#f5c45e}
 button{border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer}
-.buy{background:#55e6c1;color:#07131a}
-.sell{background:#ff7185;color:#220b12}
+.buy{background:#55e6c1;color:#07131a}.sell{background:#ff7185;color:#220b12}
 .secondary{background:#263650;color:white}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-select{background:#0b1424;color:white;border:1px solid #344864;padding:12px;border-radius:8px}
-input{background:#0b1424;color:white;border:1px solid #344864;padding:12px;border-radius:8px;width:130px}
+select,input{background:#0b1424;color:white;border:1px solid #344864;padding:12px;border-radius:8px}
+input{width:130px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:12px 7px;border-bottom:1px solid #263650}
+th,td{text-align:left;padding:12px 7px;border-bottom:1px solid #263650;white-space:nowrap}
 th{color:#98a9c2}
 .notice{background:#202b3e;padding:13px;border-radius:10px;color:#bdc9dc;font-size:12px;line-height:1.6;margin-top:18px}
 footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
+.signal{font-size:20px;font-weight:800;letter-spacing:.4px;margin:7px 0}
+.signal-buy{color:#55e6a5}.signal-sell{color:#ff7185}.signal-hold{color:#f5c45e}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.metric{background:#0b1424;border:1px solid #263650;border-radius:9px;padding:11px}
+.metric strong{display:block;font-size:15px;margin-top:5px}
+.signal-card{background:#0b1424;border:1px solid #263650;border-radius:12px;padding:15px}
+.signal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#263650;color:#cbd7e8}
+.bar{height:7px;background:#263650;border-radius:10px;overflow:hidden;margin-top:8px}
+.bar>span{display:block;height:100%;background:#55e6c1;width:0}
+@media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">NEUROTRADE <span>AI</span></div>
- <div class="version">VERSION 0.2.0 · PAPER TRADING</div>
+ <div>
+  <div class="logo">OGMTRADE <span>AI</span></div>
+  <div class="muted">BY OGALE MICHAEL</div>
+ </div>
+ <div class="version">VERSION 0.3.0 · MARKET INTELLIGENCE</div>
 </header>
-
 <main>
- <h1>Intelligent Trading Dashboard</h1>
- <div class="sub">Monitor cryptocurrency markets and test trading strategies using virtual funds.</div>
+ <h1>AI Market Intelligence Dashboard</h1>
+ <div class="sub">Live crypto prices, technical indicators and transparent rule-based market signals. Paper trading uses virtual funds only.</div>
  <div class="status"><span class="dot" id="dot"></span><span id="connection">Connecting to market data...</span></div>
 
  <section class="panel">
@@ -64,25 +74,37 @@ footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
 
  <section class="panel">
   <h2>Live Crypto Market</h2>
-  <div class="muted" id="updated">Waiting for first price update...</div>
-  <br>
+  <div class="muted" id="updated">Waiting for first price update...</div><br>
   <div class="grid" id="markets">
-   <div class="coin">Loading Bitcoin...</div>
-   <div class="coin">Loading Ethereum...</div>
-   <div class="coin">Loading BNB...</div>
-   <div class="coin">Loading Solana...</div>
+   <div class="coin">Loading Bitcoin...</div><div class="coin">Loading Ethereum...</div>
+   <div class="coin">Loading BNB...</div><div class="coin">Loading Solana...</div>
   </div>
-  <div class="muted" style="margin-top:14px">Market source: Binance public market data. Prices are indicative and may be unavailable in some regions.</div>
+  <div class="muted" style="margin-top:14px">Source: Binance public market data. Prices are indicative and may be unavailable in some regions.</div>
+ </section>
+
+ <section class="panel">
+  <h2>Market Intelligence</h2>
+  <div class="row">
+   <label class="muted" for="analysisAsset">Analyse asset:</label>
+   <select id="analysisAsset" onchange="renderAnalysis()">
+    <option value="BTCUSDT">BTC/USDT</option><option value="ETHUSDT">ETH/USDT</option>
+    <option value="BNBUSDT">BNB/USDT</option><option value="SOLUSDT">SOL/USDT</option>
+   </select>
+   <span class="pill" id="analysisTimeframe">1-hour candles</span>
+  </div>
+  <div class="muted" id="analysisStatus" style="margin:12px 0">Loading historical candles for indicator calculations...</div>
+  <div id="analysisCards" class="grid">
+   <div class="signal-card">Waiting for market analysis...</div>
+  </div>
+  <div class="notice">Signals are generated from RSI, MACD and EMA rules using recent 1-hour candles. The confidence score measures indicator agreement, not the probability that a trade will win. This is not a trained AI model or a guarantee of future price movement.</div>
  </section>
 
  <section class="panel">
   <h2>Paper Trading Simulator</h2>
   <div class="row">
    <select id="asset">
-    <option value="BTCUSDT">Bitcoin (BTC)</option>
-    <option value="ETHUSDT">Ethereum (ETH)</option>
-    <option value="BNBUSDT">BNB</option>
-    <option value="SOLUSDT">Solana (SOL)</option>
+    <option value="BTCUSDT">Bitcoin (BTC)</option><option value="ETHUSDT">Ethereum (ETH)</option>
+    <option value="BNBUSDT">BNB</option><option value="SOLUSDT">Solana</option>
    </select>
    <input id="amount" type="number" min="1" value="100" placeholder="Amount USD">
   </div>
@@ -96,30 +118,22 @@ footer{text-align:center;padding:25px;color:#71829b;font-size:12px}
 
  <section class="panel">
   <h2>Open Positions</h2>
-  <div style="overflow-x:auto">
-   <table>
-    <thead><tr><th>Asset</th><th>Quantity</th><th>Entry Price</th><th>Current Value</th></tr></thead>
-    <tbody id="positionsTable"><tr><td colspan="4">No open positions yet.</td></tr></tbody>
-   </table>
-  </div>
+  <div style="overflow-x:auto"><table>
+   <thead><tr><th>Asset</th><th>Quantity</th><th>Entry Price</th><th>Current Value</th></tr></thead>
+   <tbody id="positionsTable"><tr><td colspan="4">No open positions yet.</td></tr></tbody>
+  </table></div>
  </section>
-
  <section class="panel">
   <h2>Trading Activity</h2>
-  <div style="overflow-x:auto">
-   <table>
-    <thead><tr><th>Time</th><th>Asset</th><th>Action</th><th>Amount</th></tr></thead>
-    <tbody id="history"><tr><td colspan="4">No trades recorded.</td></tr></tbody>
-   </table>
-  </div>
+  <div style="overflow-x:auto"><table>
+   <thead><tr><th>Time</th><th>Asset</th><th>Action</th><th>Amount</th></tr></thead>
+   <tbody id="history"><tr><td colspan="4">No trades recorded.</td></tr></tbody>
+  </table></div>
  </section>
-
- <div class="notice">
-  <strong>NEUROTRADE AI — Development Notice</strong><br>
-  Version 0.2.0 provides live public crypto market data when the data service is reachable, plus virtual paper trading. It does not yet contain a trained AI prediction model, connect to a trading account, or execute real orders. This is an experimental educational tool, not financial advice.
- </div>
+ <div class="notice"><strong>OGMTrade AI — Development Notice</strong><br>
+ Version 0.3.0 provides live public crypto prices and rule-based technical analysis using RSI, MACD and EMA indicators, plus virtual paper trading. It does not use a trained AI prediction model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
 </main>
-<footer>NEUROTRADE AI © 2026 · Built for smarter market learning.</footer>
+<footer>OGMTrade AI © 2026 · By Ogale Michael · Built for smarter market learning.</footer>
 
 <script>
 const assets=[
@@ -128,174 +142,175 @@ const assets=[
  {symbol:"BNBUSDT",name:"BNB",ticker:"BNB"},
  {symbol:"SOLUSDT",name:"Solana",ticker:"SOL"}
 ];
-
-let prices={};
-let account=10000;
-let holdings={};
-let history=[];
-
+let prices={}, analyses={}, account=10000, holdings={}, history=[];
 const money=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const quantity=n=>Number(n).toFixed(6);
+const assetName=s=>(assets.find(a=>a.symbol===s)||{}).ticker||s;
 
 async function getPrice(asset){
  const url="https://data-api.binance.vision/api/v3/ticker/24hr?symbol="+asset.symbol;
  const response=await fetch(url);
- if(!response.ok)throw new Error("Market request failed");
+ if(!response.ok)throw new Error("Price request failed");
  const data=await response.json();
- return {
-  price:Number(data.lastPrice),
-  change:Number(data.priceChangePercent)
- };
+ return {price:Number(data.lastPrice),change:Number(data.priceChangePercent)};
 }
-
+async function getCandles(asset){
+ const url="https://data-api.binance.vision/api/v3/klines?symbol="+asset.symbol+"&interval=1h&limit=100";
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Historical candle request failed");
+ const rows=await response.json();
+ return rows.map(r=>({close:Number(r[4]),high:Number(r[2]),low:Number(r[3])}));
+}
+function ema(values,period){
+ if(values.length<period)return null;
+ const k=2/(period+1);
+ let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++)value=values[i]*k+value*(1-k);
+ return value;
+}
+function calculateRSI(values,period=14){
+ if(values.length<=period)return null;
+ let gains=0,losses=0;
+ for(let i=1;i<=period;i++){const d=values[i]-values[i-1];if(d>=0)gains+=d;else losses-=d;}
+ let avgGain=gains/period,avgLoss=losses/period;
+ for(let i=period+1;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  avgGain=(avgGain*(period-1)+Math.max(d,0))/period;
+  avgLoss=(avgLoss*(period-1)+Math.max(-d,0))/period;
+ }
+ if(avgLoss===0)return 100;
+ return 100-(100/(1+avgGain/avgLoss));
+}
+function calculateMACD(values){
+ if(values.length<35)return null;
+ const fast=[],slow=[];
+ for(let i=0;i<values.length;i++){
+  fast.push(ema(values.slice(0,i+1),12));
+  slow.push(ema(values.slice(0,i+1),26));
+ }
+ const line=[];
+ for(let i=0;i<values.length;i++)if(fast[i]!==null&&slow[i]!==null)line.push(fast[i]-slow[i]);
+ const signal=ema(line,9);
+ const macd=line[line.length-1];
+ return {macd,signal,histogram:macd-signal};
+}
+function analyseCandles(candles){
+ const closes=candles.map(c=>c.close);
+ const last=closes[closes.length-1];
+ const rsi=calculateRSI(closes,14);
+ const ema20=ema(closes,20),ema50=ema(closes,50);
+ const macd=calculateMACD(closes);
+ if(rsi===null||ema20===null||ema50===null||!macd)throw new Error("Not enough candle history");
+ let score=0, reasons=[];
+ if(rsi<30){score+=1;reasons.push("RSI is below 30 (oversold zone)");}
+ else if(rsi>70){score-=1;reasons.push("RSI is above 70 (overbought zone)");}
+ else reasons.push("RSI is in the middle range");
+ if(macd.histogram>0){score+=1;reasons.push("MACD histogram is positive");}
+ else if(macd.histogram<0){score-=1;reasons.push("MACD histogram is negative");}
+ if(last>ema20&&ema20>ema50){score+=1;reasons.push("Price is above EMA 20 and EMA 20 is above EMA 50");}
+ else if(last<ema20&&ema20<ema50){score-=1;reasons.push("Price is below EMA 20 and EMA 20 is below EMA 50");}
+ else reasons.push("EMA trend is mixed");
+ let signal=score>=2?"BUY":score<=-2?"SELL":"HOLD";
+ let confidence=score===3||score===-3?85:score===2||score===-2?70:score===1||score===-1?55:50;
+ let trend=last>ema20&&ema20>ema50?"Bullish":last<ema20&&ema20<ema50?"Bearish":"Sideways / mixed";
+ return {last,rsi,ema20,ema50,macd,signal,confidence,trend,reasons};
+}
 async function refreshMarkets(){
  const results=await Promise.allSettled(assets.map(getPrice));
  let success=0;
-
- results.forEach((result,i)=>{
-  if(result.status==="fulfilled"){
-   prices[assets[i].symbol]=result.value;
-   success++;
-  }
- });
-
- renderMarkets();
- renderPositions();
-
- const dot=document.getElementById("dot");
- const connection=document.getElementById("connection");
-
- if(success===assets.length){
-  connection.textContent="Live market data connected";
-  dot.style.background="#55e6c1";
- }else if(success>0){
-  connection.textContent="Partially connected: "+success+"/4 markets";
-  dot.style.background="#f5c45e";
- }else{
-  connection.textContent="Market data unavailable — check internet connection";
-  dot.style.background="#ff7185";
- }
-
- if(success>0){
-  document.getElementById("updated").textContent="Last updated: "+new Date().toLocaleTimeString();
- }
+ results.forEach((r,i)=>{if(r.status==="fulfilled"){prices[assets[i].symbol]=r.value;success++;}});
+ renderMarkets();renderPositions();
+ const dot=document.getElementById("dot"),connection=document.getElementById("connection");
+ if(success===4){connection.textContent="Live market data connected";dot.style.background="#55e6c1";}
+ else if(success>0){connection.textContent="Partially connected: "+success+"/4 markets";dot.style.background="#f5c45e";}
+ else{connection.textContent="Market data unavailable — check internet connection";dot.style.background="#ff7185";}
+ if(success>0)document.getElementById("updated").textContent="Last updated: "+new Date().toLocaleTimeString();
 }
-
+async function refreshAnalysis(){
+ const status=document.getElementById("analysisStatus");
+ status.textContent="Updating 1-hour technical indicators...";
+ const results=await Promise.allSettled(assets.map(async a=>({symbol:a.symbol,result:analyseCandles(await getCandles(a))})));
+ results.forEach(r=>{if(r.status==="fulfilled")analyses[r.value.symbol]=r.value.result;});
+ const ok=results.filter(r=>r.status==="fulfilled").length;
+ status.textContent=ok===4?"Analysis updated from recent 1-hour candles ("+new Date().toLocaleTimeString()+").": "Analysis available for "+ok+"/4 assets. Some market history may be unavailable.";
+ renderAnalysis();
+}
 function renderMarkets(){
- const container=document.getElementById("markets");
- container.innerHTML=assets.map(a=>{
+ document.getElementById("markets").innerHTML=assets.map(a=>{
   const p=prices[a.symbol];
   if(!p)return `<div class="coin"><strong>${a.name}</strong><p class="muted">Price unavailable</p></div>`;
-  const cls=p.change>=0?"green":"red";
-  const sign=p.change>=0?"+":"";
-  return `<div class="coin">
-   <div class="coin-top"><span>${a.name}</span><span class="symbol">${a.ticker}/USDT</span></div>
-   <div class="price">${money(p.price)}</div>
-   <div class="change ${cls}">${sign}${p.change.toFixed(2)}% (24h)</div>
+  const cls=p.change>=0?"green":"red",sign=p.change>=0?"+":"";
+  return `<div class="coin"><div class="coin-top"><span>${a.name}</span><span class="symbol">${a.ticker}/USDT</span></div>
+   <div class="price">${money(p.price)}</div><div class="change ${cls}">${sign}${p.change.toFixed(2)}% (24h)</div></div>`;
+ }).join("");
+}
+function renderAnalysis(){
+ const selected=document.getElementById("analysisAsset").value;
+ const list=assets.filter(a=>a.symbol===selected);
+ document.getElementById("analysisCards").innerHTML=list.map(a=>{
+  const x=analyses[a.symbol];
+  if(!x)return `<div class="signal-card"><strong>${a.ticker}/USDT</strong><p class="muted">Analysis is not available yet. Check your connection and refresh.</p></div>`;
+  const cls=x.signal==="BUY"?"signal-buy":x.signal==="SELL"?"signal-sell":"signal-hold";
+  return `<div class="signal-card">
+   <div class="signal-head"><strong>${a.ticker}/USDT ANALYSIS</strong><span class="pill">1H timeframe</span></div>
+   <div class="signal ${cls}">${x.signal}</div>
+   <div class="muted">Rule-based signal · Indicator agreement: ${x.confidence}%</div>
+   <div class="bar"><span style="width:${x.confidence}%"></span></div>
+   <div class="metrics">
+    <div class="metric"><span class="muted">RSI (14)</span><strong>${x.rsi.toFixed(2)}</strong></div>
+    <div class="metric"><span class="muted">Market trend</span><strong>${x.trend}</strong></div>
+    <div class="metric"><span class="muted">EMA 20</span><strong>${money(x.ema20)}</strong></div>
+    <div class="metric"><span class="muted">EMA 50</span><strong>${money(x.ema50)}</strong></div>
+    <div class="metric"><span class="muted">MACD</span><strong>${x.macd.macd.toFixed(4)}</strong></div>
+    <div class="metric"><span class="muted">MACD signal</span><strong>${x.macd.signal.toFixed(4)}</strong></div>
+   </div>
+   <p class="muted"><strong>Why this signal?</strong><br>${x.reasons.map(r=>"• "+r).join("<br>")}</p>
   </div>`;
  }).join("");
 }
-
 function trade(action){
- const symbol=document.getElementById("asset").value;
- const amount=Number(document.getElementById("amount").value);
- const market=prices[symbol];
-
+ const symbol=document.getElementById("asset").value,amount=Number(document.getElementById("amount").value),market=prices[symbol];
  if(!market){alert("Live price unavailable. Please wait for market data.");return;}
  if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount.");return;}
-
- const price=market.price;
- const asset=assets.find(a=>a.symbol===symbol);
- const qty=amount/price;
-
+ const price=market.price,asset=assets.find(a=>a.symbol===symbol),qty=amount/price;
  if(action==="buy"){
   if(amount>account){alert("Insufficient virtual cash.");return;}
-  account-=amount;
-  if(!holdings[symbol])holdings[symbol]={qty:0,cost:0};
-  holdings[symbol].qty+=qty;
-  holdings[symbol].cost+=amount;
+  account-=amount;if(!holdings[symbol])holdings[symbol]={qty:0,cost:0};
+  holdings[symbol].qty+=qty;holdings[symbol].cost+=amount;
  }else{
   if(!holdings[symbol]||holdings[symbol].qty<=0){alert("You do not own this asset in your virtual account.");return;}
-  const sellQty=Math.min(qty,holdings[symbol].qty);
-  const proceeds=sellQty*price;
+  const sellQty=Math.min(qty,holdings[symbol].qty),proceeds=sellQty*price;
   const costPerUnit=holdings[symbol].cost/holdings[symbol].qty;
-  holdings[symbol].qty-=sellQty;
-  holdings[symbol].cost-=sellQty*costPerUnit;
-  account+=proceeds;
+  holdings[symbol].qty-=sellQty;holdings[symbol].cost-=sellQty*costPerUnit;account+=proceeds;
   if(holdings[symbol].qty<0.000000001)delete holdings[symbol];
  }
-
- history.unshift({
-  time:new Date().toLocaleTimeString(),
-  asset:asset.ticker,
-  action:action.toUpperCase(),
-  amount:money(amount)
- });
-
- renderAccount();
- renderPositions();
- renderHistory();
+ history.unshift({time:new Date().toLocaleTimeString(),asset:asset.ticker,action:action.toUpperCase(),amount:money(amount)});
+ renderAccount();renderPositions();renderHistory();
 }
-
 function renderAccount(){
  document.getElementById("balance").textContent=money(account);
  document.getElementById("positions").textContent=Object.keys(holdings).length;
 }
-
 function renderPositions(){
- const body=document.getElementById("positionsTable");
- const rows=Object.entries(holdings);
+ const body=document.getElementById("positionsTable"),rows=Object.entries(holdings);
  if(!rows.length){body.innerHTML='<tr><td colspan="4">No open positions yet.</td></tr>';return;}
  body.innerHTML=rows.map(([symbol,h])=>{
-  const asset=assets.find(a=>a.symbol===symbol);
   const current=prices[symbol];
-  return `<tr><td>${asset.ticker}</td><td>${quantity(h.qty)}</td><td>${money(h.cost/h.qty)}</td><td>${current?money(h.qty*current.price):"Unavailable"}</td></tr>`;
+  return `<tr><td>${assetName(symbol)}</td><td>${quantity(h.qty)}</td><td>${money(h.cost/h.qty)}</td><td>${current?money(h.qty*current.price):"Unavailable"}</td></tr>`;
  }).join("");
 }
-
 function renderHistory(){
  document.getElementById("history").innerHTML=history.length?
  history.slice(0,20).map(t=>`<tr><td>${t.time}</td><td>${t.asset}</td><td>${t.action}</td><td>${t.amount}</td></tr>`).join(""):
  '<tr><td colspan="4">No trades recorded.</td></tr>';
 }
-
 function resetAccount(){
  if(!confirm("Reset your virtual account and erase its trading history?"))return;
- account=10000;
- holdings={};
- history=[];
- renderAccount();
- renderPositions();
- renderHistory();
+ account=10000;holdings={};history=[];renderAccount();renderPositions();renderHistory();
 }
-
-refreshMarkets();
+refreshMarkets();refreshAnalysis();
 setInterval(refreshMarkets,15000);
-renderAccount();
-</script>
-</body>
-</html>
- }).join("");
-}
-
-function renderHistory(){
- document.getElementById("history").innerHTML=history.length?
- history.slice(0,20).map(t=>`<tr><td>${t.time}</td><td>${t.asset}</td><td>${t.action}</td><td>${t.amount}</td></tr>`).join(""):
- '<tr><td colspan="4">No trades recorded.</td></tr>';
-}
-
-function resetAccount(){
- if(!confirm("Reset your virtual account and erase its trading history?"))return;
- account=10000;
- holdings={};
- history=[];
- renderAccount();
- renderPositions();
- renderHistory();
-}
-
-refreshMarkets();
-setInterval(refreshMarkets,15000);
+setInterval(refreshAnalysis,300000);
 renderAccount();
 </script>
 </body>
