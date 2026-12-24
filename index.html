@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>OGMTrade AI | v0.7.2</title>
+<title>OGMTrade AI | v0.7.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#eef3ff;font-family:Arial,sans-serif}
@@ -77,7 +77,7 @@ input[type=number]{max-width:100%;width:100%}
   <div class="logo">OGMTRADE <span>AI</span></div>
   <div class="muted">BY OGALE MICHAEL</div>
  </div>
- <div class="version">VERSION 0.7.2 · AUTOMATED PAPER TRADING</div>
+ <div class="version">VERSION 0.7.3 · AUTOMATED PAPER TRADING</div>
 </header>
 <main>
  <h1>AI Market Intelligence Dashboard</h1>
@@ -120,7 +120,7 @@ input[type=number]{max-width:100%;width:100%}
   <h2>Market Opportunity Scanner</h2>
   <div class="muted">Compares all four tracked assets across the eight timeframes.</div>
   <div id="opportunityScanner" class="grid" style="margin-top:13px"><div class="signal-card">Waiting for scan...</div></div>
-  <div class="notice">Version 0.7.2 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
+  <div class="notice">Version 0.7.3 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
  </section>
 
  <section class="panel">
@@ -179,7 +179,7 @@ input[type=number]{max-width:100%;width:100%}
   </div>
   <div class="row" style="margin-top:14px">
    <label class="muted">Risk per trade <select id="autoRisk"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="1.5">1.5%</option></select></label>
-   <label class="muted">Minimum agreement <select id="autoAgreement"><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option></select></label>
+   <label class="muted">Minimum agreement <select id="autoAgreement"><option value="60" selected>60%</option><option value="70">70%</option><option value="80">80%</option></select></label>
    <button class="buy" id="autoToggle" onclick="toggleAutoTrading()">START AUTO PAPER</button>
    <button class="secondary" onclick="closeAllAutoTrades()">CLOSE ALL AUTO TRADES</button>
   </div>
@@ -189,7 +189,7 @@ input[type=number]{max-width:100%;width:100%}
   <div class="muted" id="autoStatus" style="margin-top:12px">Engine stopped. No simulated orders will be opened until you start it.</div>
   <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Asset</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Unrealized P&amp;L</th></tr></thead><tbody id="autoPositions"><tr><td colspan="6">No automated paper trades.</td></tr></tbody></table></div>
   <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Time</th><th>Asset</th><th>Side</th><th>Exit</th><th>Result</th><th>Reason</th></tr></thead><tbody id="autoHistory"><tr><td colspan="6">No completed automated trades.</td></tr></tbody></table></div>
-  <div class="notice">Simulation rules: maximum two concurrent positions; default 1% virtual-account risk per trade; stop = 1.5 x ATR (15m), target is 2R, fees 0.1% each side + 0.05% slippage deducted. A trade requires at least 6 of 8 timeframes, the selected directional agreement threshold, and matching 1D/4H bias. Stops and targets are checked when prices refresh. Fees, slippage and intrabar order are simplified, so results are not a reliable forecast of live performance.</div>
+  <div class="notice">Simulation rules: maximum two concurrent positions; default 1% virtual-account risk per trade; stop = 1.5 x ATR (15m), target is 2R, fees 0.1% each side + 0.05% slippage deducted. A trade requires at least 6 of 8 timeframes, the selected directional agreement threshold, and 15m+1h trigger, 1D/4H must support and never oppose, directional agreement counted among BUY/SELL signals only. Stops and targets are checked when prices refresh. Fees, slippage and intrabar order are simplified, so results are not a reliable forecast of live performance.</div>
  </section>
  <section class="panel">
   <h2>Open Positions</h2>
@@ -206,9 +206,9 @@ input[type=number]{max-width:100%;width:100%}
   </table></div>
  </section>
  <div class="notice"><strong>OGMTrade AI — Development Notice</strong><br>
- Version 0.7.2 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
+ Version 0.7.3 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
 </main>
-<footer>OGMTrade AI v0.7.2 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
+<footer>OGMTrade AI v0.7.3 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
 
 <script>
 const assets=[
@@ -336,10 +336,10 @@ function aggregateAsset(symbol){
  timeframes.forEach(tf=>{const x=data[tf];if(!x)return;available++;const w=weights[tf];weighted+=(x.signal==="BUY"?1:x.signal==="SELL"?-1:0)*w;total+=w;if(x.signal==="BUY")buy++;else if(x.signal==="SELL")sell++;else hold++;});
  const score=total?weighted/total:0;
  const signal=available<4?"WAIT":score>=0.28?"BUY":score<=-0.28?"SELL":"HOLD";
- const agreement=available?Math.round(Math.max(buy,sell)/available*100):0;
+ const directional=buy+sell;const agreement=directional?Math.round(Math.max(buy,sell)/directional*100):0;
  const higher=[data["1d"],data["4h"]].filter(Boolean);
  const higherDirection=higher.length? higher.reduce((n,x)=>n+(x.signal==="BUY"?1:x.signal==="SELL"?-1:0),0):0;
- return {signal,score,agreement,available,buy,sell,hold,higherDirection};
+ return {signal,score,agreement,available,buy,sell,hold,directional,higherDirection};
 }
 function signalClass(signal){return signal==="BUY"?"signal-buy":signal==="SELL"?"signal-sell":"signal-hold";}
 function renderAnalysis(){
@@ -467,21 +467,37 @@ function regimeFor(symbol){
  if(!a||!h4||!d1)return {label:'INSUFFICIENT DATA',ok:false};
  if(a.atrPct>1.2)return {label:'HIGH VOLATILITY - NO TRADE',ok:false};
  if(a.atrPct<0.08)return {label:'DEAD MARKET - NO TRADE',ok:false};
- if(h4.signal!==d1.signal||h4.signal==='HOLD')return {label:'RANGING / MIXED BIAS',ok:false};
- return {label:'TRENDING '+(h4.signal==='BUY'?'BULLISH':'BEARISH'),ok:true};
+ if(h4.signal==='BUY'&&d1.signal==='SELL'||h4.signal==='SELL'&&d1.signal==='BUY')return {label:'HTF CONFLICT',ok:false};
+ if(h4.signal==='HOLD'&&d1.signal==='HOLD')return {label:'RANGING / NO HTF BIAS',ok:true};
+ return {label:'TRENDING '+((h4.signal!=='HOLD'?h4.signal:d1.signal)==='BUY'?'BULLISH':'BEARISH'),ok:true};
+}
+
+function evaluateSetup(symbol){
+ const agg=aggregateAsset(symbol),d=multiAnalyses[symbol]||{},reg=regimeFor(symbol);
+ const minA=Number(document.getElementById('autoAgreement').value||60);
+ const reasons=[],side=agg.signal,opp=side==='BUY'?'SELL':'BUY';
+ if(!['BUY','SELL'].includes(side))reasons.push('signal='+side+' score '+(agg.score*100).toFixed(0));
+ if(agg.available<6)reasons.push('only '+agg.available+'/8 timeframes');
+ if(agg.directional<3)reasons.push('only '+agg.directional+' directional signals');
+ if(agg.agreement<minA)reasons.push('directional agreement '+agg.agreement+'% < '+minA+'%');
+ if(['BUY','SELL'].includes(side)){
+  if(!d['15m']||d['15m'].signal!==side)reasons.push('15m trigger='+(d['15m']?d['15m'].signal:'—'));
+  if(!d['1h']||d['1h'].signal!==side)reasons.push('1h confirm='+(d['1h']?d['1h'].signal:'—'));
+  const htf=[d['4h'],d['1d']].filter(Boolean);
+  if(htf.some(x=>x.signal===opp))reasons.push('HTF opposes (4h='+(d['4h']?.signal||'—')+', 1d='+(d['1d']?.signal||'—')+')');
+  else if(!htf.some(x=>x.signal===side))reasons.push('no HTF support (4h='+(d['4h']?.signal||'—')+', 1d='+(d['1d']?.signal||'—')+')');
+ }
+ if(!reg.ok)reasons.push(reg.label);
+ if(Date.now()<(cooldowns[symbol]||0))reasons.push('cooldown');
+ if(autoPositions.some(x=>x.symbol===symbol))reasons.push('already open');
+ return {agg,reg,reasons,ready:reasons.length===0};
 }
 function scanAutoOpportunities(){
  if(!autoRunning)return;
  if(Date.now()-lastPriceAt>45000){document.getElementById('autoStatus').textContent='STALE DATA ('+Math.round((Date.now()-lastPriceAt)/1000)+'s old) — refreshing price, auto will retry in 5s.';refreshMarkets().then(()=>setTimeout(scanAutoOpportunities,1000));return;}
  const gov=riskGovernor(); if(gov){autoRunning=false;document.getElementById('autoStatus').textContent=gov;renderAutoTrading();return;}
  document.getElementById('regimeStatus').textContent='Regime: '+assets.map(a=>a.ticker+' '+regimeFor(a.symbol).label).join(' · ');
- const minAgreement=Number(document.getElementById("autoAgreement").value||70);
- const candidates=assets.map(a=>({asset:a,agg:aggregateAsset(a.symbol)})).filter(x=>{
-  const a=x.agg, data=multiAnalyses[x.asset.symbol]||{};
-  const higher=[data["1d"],data["4h"]].filter(Boolean);
-  const aligned=higher.length===2&&higher.every(v=>v.signal===a.signal)&&["BUY","SELL"].includes(a.signal);
-  return regimeFor(x.asset.symbol).ok&&Date.now()>(cooldowns[x.asset.symbol]||0)&&a.available>=6&&a.agreement>=minAgreement&&aligned&&["BUY","SELL"].includes(a.signal)&&!autoPositions.some(t=>t.symbol===x.asset.symbol);
- }).sort((a,b)=>b.agg.agreement-a.agg.agreement);
+ const candidates=assets.map(a=>({asset:a,...evaluateSetup(a.symbol)})).filter(x=>x.ready).sort((a,b)=>Math.abs(b.agg.score)-Math.abs(a.agg.score));
  for(const item of candidates){
   if(autoPositions.length>=2)break;
   const symbol=item.asset.symbol,p=prices[symbol];if(!p)continue;
@@ -518,19 +534,7 @@ function resetAccount(){
 
 function renderDiag(){
  const el=document.getElementById('autoDiag'); if(!el)return;
- const minA=Number(document.getElementById('autoAgreement').value||70);
- el.innerHTML='<strong>Why is it not trading? Live diagnostic:</strong><br>'+assets.map(a=>{
-  const agg=aggregateAsset(a.symbol),d=multiAnalyses[a.symbol]||{},reg=regimeFor(a.symbol);
-  const reasons=[];
-  if(!['BUY','SELL'].includes(agg.signal))reasons.push('signal='+agg.signal);
-  if(agg.agreement<minA)reasons.push('agreement '+agg.agreement+'% < '+minA+'%');
-  if(!d['4h']||d['4h'].signal!==agg.signal)reasons.push('4h='+(d['4h']?d['4h'].signal:'—'));
-  if(!d['1d']||d['1d'].signal!==agg.signal)reasons.push('1d='+(d['1d']?d['1d'].signal:'—'));
-  if(!reg.ok)reasons.push(reg.label);
-  if(Date.now()<(cooldowns[a.symbol]||0))reasons.push('cooldown');
-  if(autoPositions.some(x=>x.symbol===a.symbol))reasons.push('already open');
-  return a.ticker+': '+(reasons.length?'⛔ Blocked — '+reasons.join(', '):'✅ READY TO TRADE '+agg.signal);
- }).join('<br>');
+ el.innerHTML='<strong>Why is it not trading? Live diagnostic (quality mode):</strong><br>'+assets.map(a=>{const e=evaluateSetup(a.symbol);return a.ticker+': '+(e.reasons.length?'⛔ Blocked — '+e.reasons.join(', '):'✅ READY TO TRADE '+e.agg.signal+' · score '+(e.agg.score*100).toFixed(0)+' · agreement '+e.agg.agreement+'%');}).join('<br>');
 }
 
 function saveState(){try{localStorage.setItem('ogm_v071',JSON.stringify({account,holdings,history,autoBalance,autoClosed,autoPositions,cooldowns}))}catch(e){}}
