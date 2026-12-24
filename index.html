@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>OGMTrade AI | v0.5.0</title>
+<title>OGMTrade AI | v0.7.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#eef3ff;font-family:Arial,sans-serif}
@@ -77,7 +77,7 @@ input[type=number]{max-width:100%;width:100%}
   <div class="logo">OGMTRADE <span>AI</span></div>
   <div class="muted">BY OGALE MICHAEL</div>
  </div>
- <div class="version">VERSION 0.5.0 · ADVANCED TRADING INTELLIGENCE</div>
+ <div class="version">VERSION 0.7.2 · AUTOMATED PAPER TRADING</div>
 </header>
 <main>
  <h1>AI Market Intelligence Dashboard</h1>
@@ -120,7 +120,7 @@ input[type=number]{max-width:100%;width:100%}
   <h2>Market Opportunity Scanner</h2>
   <div class="muted">Compares all four tracked assets across the eight timeframes.</div>
   <div id="opportunityScanner" class="grid" style="margin-top:13px"><div class="signal-card">Waiting for scan...</div></div>
-  <div class="notice">Version 0.5.0 adds charting, risk planning and paper-trade controls. Signals are educational and do not guarantee results. No live orders are placed.</div>
+  <div class="notice">Version 0.7.2 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
  </section>
 
  <section class="panel">
@@ -169,6 +169,29 @@ input[type=number]{max-width:100%;width:100%}
  </section>
 
  <section class="panel">
+  <h2>Automated Paper Trading</h2>
+  <div class="muted">Rule-based simulated execution using the multi-timeframe scanner. The engine waits for sufficiently complete data, directional agreement and higher-timeframe confirmation. It never sends real orders.</div>
+  <div class="risk-grid">
+   <div class="risk-box"><span class="small-label">Auto-paper balance</span><strong id="autoBalance">$10,000.00</strong></div>
+   <div class="risk-box"><span class="small-label">Closed P&amp;L</span><strong id="autoPnl">$0.00</strong></div>
+   <div class="risk-box"><span class="small-label">Open auto trades</span><strong id="autoOpen">0 / 2</strong></div>
+   <div class="risk-box"><span class="small-label">Completed trades</span><strong id="autoClosed">0</strong></div>
+  </div>
+  <div class="row" style="margin-top:14px">
+   <label class="muted">Risk per trade <select id="autoRisk"><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="1.5">1.5%</option></select></label>
+   <label class="muted">Minimum agreement <select id="autoAgreement"><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option></select></label>
+   <button class="buy" id="autoToggle" onclick="toggleAutoTrading()">START AUTO PAPER</button>
+   <button class="secondary" onclick="closeAllAutoTrades()">CLOSE ALL AUTO TRADES</button>
+  </div>
+  <div class="risk-grid" id="autoStats" style="margin-top:14px"></div>
+  <div class="actions"><button class="secondary" onclick="exportCSV()">EXPORT CSV JOURNAL</button><button class="secondary" onclick="resetAuto()">RESET AUTO PAPER</button></div>
+  <div class="muted" id="autoDiag" style="margin-top:12px;line-height:1.7">Diagnostic: waiting for first scan…</div><div class="muted" id="regimeStatus" style="margin-top:12px">Regime: waiting for scan…</div>
+  <div class="muted" id="autoStatus" style="margin-top:12px">Engine stopped. No simulated orders will be opened until you start it.</div>
+  <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Asset</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Unrealized P&amp;L</th></tr></thead><tbody id="autoPositions"><tr><td colspan="6">No automated paper trades.</td></tr></tbody></table></div>
+  <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Time</th><th>Asset</th><th>Side</th><th>Exit</th><th>Result</th><th>Reason</th></tr></thead><tbody id="autoHistory"><tr><td colspan="6">No completed automated trades.</td></tr></tbody></table></div>
+  <div class="notice">Simulation rules: maximum two concurrent positions; default 1% virtual-account risk per trade; stop = 1.5 x ATR (15m), target is 2R, fees 0.1% each side + 0.05% slippage deducted. A trade requires at least 6 of 8 timeframes, the selected directional agreement threshold, and matching 1D/4H bias. Stops and targets are checked when prices refresh. Fees, slippage and intrabar order are simplified, so results are not a reliable forecast of live performance.</div>
+ </section>
+ <section class="panel">
   <h2>Open Positions</h2>
   <div style="overflow-x:auto"><table>
    <thead><tr><th>Asset</th><th>Quantity</th><th>Entry Price</th><th>Current Value</th></tr></thead>
@@ -183,9 +206,9 @@ input[type=number]{max-width:100%;width:100%}
   </table></div>
  </section>
  <div class="notice"><strong>OGMTrade AI — Development Notice</strong><br>
- Version 0.5.0 provides live public crypto prices, rule-based multi-timeframe analysis, charting and virtual risk planning. It does not use a trained AI prediction model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
+ Version 0.7.2 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
 </main>
-<footer>OGMTrade AI v0.5.0 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
+<footer>OGMTrade AI v0.7.2 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
 
 <script>
 const assets=[
@@ -195,6 +218,7 @@ const assets=[
  {symbol:"SOLUSDT",name:"Solana",ticker:"SOL"}
 ];
 let prices={}, analyses={}, account=10000, holdings={}, history=[];
+let autoRunning=false,autoBalance=10000,autoClosed=[],autoPositions=[],autoLastScan=0,lastPriceAt=0,cooldowns={};const FEE=0.001,SLIP=0.0005;
 const money=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const quantity=n=>Number(n).toFixed(6);
 const assetName=s=>(assets.find(a=>a.symbol===s)||{}).ticker||s;
@@ -214,7 +238,7 @@ async function getCandles(asset,interval){
  const response=await fetch(url);
  if(!response.ok)throw new Error("Historical candle request failed for "+interval);
  const rows=await response.json();
- return rows.map(r=>({close:Number(r[4]),high:Number(r[2]),low:Number(r[3])}));
+ return rows.map(r=>({open:Number(r[1]),close:Number(r[4]),high:Number(r[2]),low:Number(r[3])}));
 }
 function ema(values,period){
  if(values.length<period)return null;
@@ -268,18 +292,20 @@ function analyseCandles(candles){
  let signal=score>=2?"BUY":score<=-2?"SELL":"HOLD";
  let confidence=score===3||score===-3?85:score===2||score===-2?70:score===1||score===-1?55:50;
  let trend=last>ema20&&ema20>ema50?"Bullish":last<ema20&&ema20<ema50?"Bearish":"Sideways / mixed";
- return {last,rsi,ema20,ema50,macd,signal,confidence,trend,reasons};
+ let trs=[];for(let i=1;i<candles.length;i++){trs.push(Math.max(candles[i].high-candles[i].low,Math.abs(candles[i].high-candles[i-1].close),Math.abs(candles[i].low-candles[i-1].close)));}
+ let atr=trs.slice(-14).reduce((a,b)=>a+b,0)/Math.min(14,trs.length);
+ return {last,rsi,ema20,ema50,macd,signal,confidence,trend,reasons,atr,atrPct:last?atr/last*100:0};
 }
 async function refreshMarkets(){
  const results=await Promise.allSettled(assets.map(getPrice));
  let success=0;
  results.forEach((r,i)=>{if(r.status==="fulfilled"){prices[assets[i].symbol]=r.value;success++;}});
- renderMarkets();renderPositions();
+ renderMarkets();renderPositions();manageAutoTrades();
  const dot=document.getElementById("dot"),connection=document.getElementById("connection");
  if(success===4){connection.textContent="Live market data connected";dot.style.background="#55e6c1";}
  else if(success>0){connection.textContent="Partially connected: "+success+"/4 markets";dot.style.background="#f5c45e";}
  else{connection.textContent="Market data unavailable — check internet connection";dot.style.background="#ff7185";}
- if(success>0)document.getElementById("updated").textContent="Last updated: "+new Date().toLocaleTimeString();
+ if(success>0){lastPriceAt=Date.now();} if(success>0)document.getElementById("updated").textContent="Last updated: "+new Date().toLocaleTimeString();
 }
 async function refreshAnalysis(){
  const status=document.getElementById("analysisStatus");
@@ -300,8 +326,8 @@ async function refreshAnalysis(){
   }
  });
  const count=results.filter(r=>r.status==="fulfilled").length;
- status.textContent="Updated "+count+" of 32 timeframe scans · "+new Date().toLocaleTimeString()+". Refreshes every 5 minutes.";
- renderAnalysis();renderOpportunityScanner();
+ status.textContent="Updated "+count+" of 32 timeframe scans · "+new Date().toLocaleTimeString()+". Price 5s · Scanner 60s.";
+ renderAnalysis();renderOpportunityScanner();renderDiag();if(autoRunning)scanAutoOpportunities();
 }
 function aggregateAsset(symbol){
  const data=multiAnalyses[symbol]||{};
@@ -310,7 +336,7 @@ function aggregateAsset(symbol){
  timeframes.forEach(tf=>{const x=data[tf];if(!x)return;available++;const w=weights[tf];weighted+=(x.signal==="BUY"?1:x.signal==="SELL"?-1:0)*w;total+=w;if(x.signal==="BUY")buy++;else if(x.signal==="SELL")sell++;else hold++;});
  const score=total?weighted/total:0;
  const signal=available<4?"WAIT":score>=0.28?"BUY":score<=-0.28?"SELL":"HOLD";
- const agreement=available?Math.round(Math.max(buy,sell,hold)/available*100):0;
+ const agreement=available?Math.round(Math.max(buy,sell)/available*100):0;
  const higher=[data["1d"],data["4h"]].filter(Boolean);
  const higherDirection=higher.length? higher.reduce((n,x)=>n+(x.signal==="BUY"?1:x.signal==="SELL"?-1:0),0):0;
  return {signal,score,agreement,available,buy,sell,hold,higherDirection};
@@ -359,7 +385,7 @@ function trade(action){
   if(holdings[symbol].qty<0.000000001)delete holdings[symbol];
  }
  history.unshift({time:new Date().toLocaleTimeString(),asset:asset.ticker,action:action.toUpperCase(),amount:money(amount)});
- renderAccount();renderPositions();renderHistory();
+ renderAccount();renderPositions();renderHistory();saveState();
 }
 function renderAccount(){
  document.getElementById("balance").textContent=money(account);
@@ -410,14 +436,145 @@ function calculateRisk(){
  out.innerHTML='<div class="risk-box"><span class="small-label">Maximum planned loss</span><strong>'+money(riskCash)+'</strong></div><div class="risk-box"><span class="small-label">Estimated position size</span><strong>'+qty.toFixed(6)+'</strong></div><div class="risk-box"><span class="small-label">Position value</span><strong>'+money(qty*entry)+'</strong></div><div class="risk-box"><span class="small-label">Risk / reward</span><strong>1 : 1 / 1 : 2 / 1 : 3</strong></div>'+targets.map((t,i)=>'<div class="risk-box"><span class="small-label">Take-profit TP'+(i+1)+' ('+(i+1)+'R)</span><strong>'+money(t)+'</strong></div>').join("");
 }
 
+function autoEquity(){
+ return autoBalance+autoPositions.reduce((sum,t)=>{const p=prices[t.symbol];return sum+(p?(p.price-t.entry)*(t.side==="BUY"?1:-1)*t.qty:0);},0);
+}
+function renderAutoTrading(){
+ document.getElementById("autoBalance").textContent=money(autoEquity());
+ const realized=autoClosed.reduce((n,t)=>n+t.pnl,0);
+ const pnlEl=document.getElementById("autoPnl");pnlEl.textContent=money(realized);pnlEl.className=realized>=0?"green":"red";
+ document.getElementById("autoOpen").textContent=autoPositions.length+" / 2";
+ document.getElementById("autoClosed").textContent=autoClosed.length;
+ document.getElementById("autoToggle").textContent=autoRunning?"STOP AUTO PAPER":"START AUTO PAPER";
+ document.getElementById("autoToggle").className=autoRunning?"sell":"buy";
+ const body=document.getElementById("autoPositions");
+ body.innerHTML=autoPositions.length?autoPositions.map(t=>{const p=prices[t.symbol],last=p?p.price:t.entry,unreal=(last-t.entry)*(t.side==="BUY"?1:-1)*t.qty;return `<tr><td>${assetName(t.symbol)}</td><td>${t.side}</td><td>${money(t.entry)}</td><td>${money(t.stop)}</td><td>${money(t.target)}</td><td class="${unreal>=0?"green":"red"}">${money(unreal)}</td></tr>`;}).join(""):'<tr><td colspan="6">No automated paper trades.</td></tr>';
+ document.getElementById("autoHistory").innerHTML=autoClosed.length?autoClosed.slice(-20).reverse().map(t=>`<tr><td>${t.time}</td><td>${assetName(t.symbol)}</td><td>${t.side}</td><td>${money(t.exit)}</td><td class="${t.pnl>=0?"green":"red"}">${money(t.pnl)}</td><td>${t.reason}</td></tr>`).join(""):'<tr><td colspan="6">No completed automated trades.</td></tr>';
+ renderStats();saveState();
+}
+function toggleAutoTrading(){
+ autoRunning=!autoRunning;
+ document.getElementById("autoStatus").textContent=autoRunning?"Engine running in paper-only mode. Waiting for confirmed opportunities…":"Engine stopped. Existing simulated positions will continue to be monitored; no new positions will open.";
+ renderAutoTrading();renderDiag();if(autoRunning)scanAutoOpportunities();
+}
+function estimateStopDistance(symbol,entry){
+ const x=(multiAnalyses[symbol]||{})["15m"];
+ if(x&&x.atr>0)return Math.max(1.5*x.atr,entry*0.003);
+ return entry*0.012;
+}
+function regimeFor(symbol){
+ const d=multiAnalyses[symbol]||{},a=d["15m"],h4=d["4h"],d1=d["1d"];
+ if(!a||!h4||!d1)return {label:'INSUFFICIENT DATA',ok:false};
+ if(a.atrPct>1.2)return {label:'HIGH VOLATILITY - NO TRADE',ok:false};
+ if(a.atrPct<0.08)return {label:'DEAD MARKET - NO TRADE',ok:false};
+ if(h4.signal!==d1.signal||h4.signal==='HOLD')return {label:'RANGING / MIXED BIAS',ok:false};
+ return {label:'TRENDING '+(h4.signal==='BUY'?'BULLISH':'BEARISH'),ok:true};
+}
+function scanAutoOpportunities(){
+ if(!autoRunning)return;
+ if(Date.now()-lastPriceAt>45000){document.getElementById('autoStatus').textContent='STALE DATA ('+Math.round((Date.now()-lastPriceAt)/1000)+'s old) — refreshing price, auto will retry in 5s.';refreshMarkets().then(()=>setTimeout(scanAutoOpportunities,1000));return;}
+ const gov=riskGovernor(); if(gov){autoRunning=false;document.getElementById('autoStatus').textContent=gov;renderAutoTrading();return;}
+ document.getElementById('regimeStatus').textContent='Regime: '+assets.map(a=>a.ticker+' '+regimeFor(a.symbol).label).join(' · ');
+ const minAgreement=Number(document.getElementById("autoAgreement").value||70);
+ const candidates=assets.map(a=>({asset:a,agg:aggregateAsset(a.symbol)})).filter(x=>{
+  const a=x.agg, data=multiAnalyses[x.asset.symbol]||{};
+  const higher=[data["1d"],data["4h"]].filter(Boolean);
+  const aligned=higher.length===2&&higher.every(v=>v.signal===a.signal)&&["BUY","SELL"].includes(a.signal);
+  return regimeFor(x.asset.symbol).ok&&Date.now()>(cooldowns[x.asset.symbol]||0)&&a.available>=6&&a.agreement>=minAgreement&&aligned&&["BUY","SELL"].includes(a.signal)&&!autoPositions.some(t=>t.symbol===x.asset.symbol);
+ }).sort((a,b)=>b.agg.agreement-a.agg.agreement);
+ for(const item of candidates){
+  if(autoPositions.length>=2)break;
+  const symbol=item.asset.symbol,p=prices[symbol];if(!p)continue;
+  const side=item.agg.signal,entry=p.price*(1+(side==='BUY'?SLIP:-SLIP)),dist=estimateStopDistance(symbol,entry);
+  const riskPct=Number(document.getElementById("autoRisk").value||1),riskCash=autoBalance*riskPct/100;
+  const qty=riskCash/dist;if(!Number.isFinite(qty)||qty<=0)continue;
+  autoPositions.push({symbol,side,entry,stop:side==="BUY"?entry-dist:entry+dist,target:side==="BUY"?entry+dist*2:entry-dist*2,qty,riskCash,opened:new Date().toLocaleString(),agreement:item.agg.agreement,regime:regimeFor(symbol).label});
+  document.getElementById("autoStatus").textContent="Simulated "+side+" opened for "+assetName(symbol)+" after multi-timeframe confirmation.";
+ }
+ autoLastScan=Date.now();renderAutoTrading();
+}
+function manageAutoTrades(){
+ if(!autoPositions.length){if(autoRunning&&Date.now()-autoLastScan>60000)scanAutoOpportunities();return;}
+ const remaining=[];
+ autoPositions.forEach(t=>{
+  const p=prices[t.symbol];if(!p){remaining.push(t);return;}
+  const price=p.price,hitStop=t.side==="BUY"?price<=t.stop:price>=t.stop,hitTarget=t.side==="BUY"?price>=t.target:price<=t.target;
+  if(!hitStop&&!hitTarget){remaining.push(t);return;}
+  const pnl=closeAutoTrade(t,hitStop?t.stop:t.target,hitStop?'Stop-loss':'Take-profit');
+  document.getElementById("autoStatus").textContent=assetName(t.symbol)+" simulated trade closed at "+(hitStop?"stop-loss":"take-profit")+". Result: "+money(pnl)+".";
+ });
+ autoPositions=remaining;renderAutoTrading();
+ if(autoRunning&&autoPositions.length<2&&Date.now()-autoLastScan>60000)scanAutoOpportunities();
+}
+function closeAllAutoTrades(){
+ autoPositions.forEach(t=>{const p=prices[t.symbol];if(p)closeAutoTrade(t,p.price,'Manual simulated close');});
+ autoPositions=[];renderAutoTrading();document.getElementById("autoStatus").textContent="All available automated paper positions were closed at current displayed prices.";
+}
+
 function resetAccount(){
  if(!confirm("Reset your virtual account and erase its trading history?"))return;
  account=10000;holdings={};history=[];renderAccount();renderPositions();renderHistory();
 }
-refreshMarkets();refreshAnalysis();loadChart();
-setInterval(refreshMarkets,15000);
-setInterval(refreshAnalysis,300000);
+
+function renderDiag(){
+ const el=document.getElementById('autoDiag'); if(!el)return;
+ const minA=Number(document.getElementById('autoAgreement').value||70);
+ el.innerHTML='<strong>Why is it not trading? Live diagnostic:</strong><br>'+assets.map(a=>{
+  const agg=aggregateAsset(a.symbol),d=multiAnalyses[a.symbol]||{},reg=regimeFor(a.symbol);
+  const reasons=[];
+  if(!['BUY','SELL'].includes(agg.signal))reasons.push('signal='+agg.signal);
+  if(agg.agreement<minA)reasons.push('agreement '+agg.agreement+'% < '+minA+'%');
+  if(!d['4h']||d['4h'].signal!==agg.signal)reasons.push('4h='+(d['4h']?d['4h'].signal:'—'));
+  if(!d['1d']||d['1d'].signal!==agg.signal)reasons.push('1d='+(d['1d']?d['1d'].signal:'—'));
+  if(!reg.ok)reasons.push(reg.label);
+  if(Date.now()<(cooldowns[a.symbol]||0))reasons.push('cooldown');
+  if(autoPositions.some(x=>x.symbol===a.symbol))reasons.push('already open');
+  return a.ticker+': '+(reasons.length?'⛔ Blocked — '+reasons.join(', '):'✅ READY TO TRADE '+agg.signal);
+ }).join('<br>');
+}
+
+function saveState(){try{localStorage.setItem('ogm_v071',JSON.stringify({account,holdings,history,autoBalance,autoClosed,autoPositions,cooldowns}))}catch(e){}}
+function loadState(){try{let s=JSON.parse(localStorage.getItem('ogm_v071'));if(!s)return;account=s.account??10000;holdings=s.holdings||{};history=s.history||[];autoBalance=s.autoBalance??10000;autoClosed=s.autoClosed||[];autoPositions=s.autoPositions||[];cooldowns=s.cooldowns||{}}catch(e){}}
+function closeAutoTrade(t,exitRaw,reason){
+ const dir=t.side==="BUY"?1:-1;
+ const exit=exitRaw*(1-dir*SLIP);
+ const gross=(exit-t.entry)*dir*t.qty;
+ const fees=(t.entry*t.qty+exit*t.qty)*FEE;
+ const pnl=gross-fees; autoBalance+=pnl;
+ const r=t.riskCash?pnl/t.riskCash:0;
+ autoClosed.push({...t,exit,pnl,fees,r,reason,time:new Date().toLocaleString(),closedAt:Date.now()});
+ if(pnl<0)cooldowns[t.symbol]=Date.now()+30*60*1000;
+ saveState(); return pnl;
+}
+function renderStats(){
+ const el=document.getElementById('autoStats'); if(!el)return;
+ const wins=autoClosed.filter(x=>x.pnl>0),losses=autoClosed.filter(x=>x.pnl<=0);
+ const gw=wins.reduce((n,x)=>n+x.pnl,0),gl=Math.abs(losses.reduce((n,x)=>n+x.pnl,0));
+ let peak=10000,eq=10000,dd=0; autoClosed.forEach(x=>{eq+=x.pnl;peak=Math.max(peak,eq);dd=Math.max(dd,peak?(peak-eq)/peak*100:0)});
+ const exp=autoClosed.length?autoClosed.reduce((n,x)=>n+(x.r||0),0)/autoClosed.length:0;
+ const box=(l,v)=>`<div class="risk-box"><span class="small-label">${l}</span><strong>${v}</strong></div>`;
+ el.innerHTML=box('Win rate',autoClosed.length?(wins.length/autoClosed.length*100).toFixed(1)+'%':'—')+box('Wins / Losses',wins.length+' / '+losses.length)+box('Profit factor',gl?(gw/gl).toFixed(2):(gw?'∞':'—'))+box('Expectancy',exp.toFixed(2)+'R')+box('Max drawdown',dd.toFixed(1)+'%')+box('Sample',autoClosed.length<30?autoClosed.length+' / 30 min':autoClosed.length+' trades');
+}
+function exportCSV(){
+ const rows=[['opened','closed','asset','side','entry','exit','stop','target','qty','pnl','fees','R','agreement','regime','reason']];
+ autoClosed.forEach(x=>rows.push([x.opened||'',x.time,assetName(x.symbol),x.side,x.entry,x.exit,x.stop,x.target,x.qty,x.pnl,x.fees||'',x.r||'',x.agreement||'',x.regime||'',x.reason]));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='ogmtrade-journal.csv';a.click();
+}
+function resetAuto(){if(!confirm('Reset auto paper balance and journal?'))return;autoBalance=10000;autoClosed=[];autoPositions=[];cooldowns={};autoRunning=false;saveState();renderAutoTrading();}
+function riskGovernor(){
+ const today=new Date().toDateString();
+ const dayPnl=autoClosed.filter(x=>new Date(x.closedAt||x.time).toDateString()===today).reduce((n,x)=>n+x.pnl,0);
+ if(dayPnl<=-300)return 'Daily loss limit -3% hit. Auto paused for today.';
+ let streak=0;for(let i=autoClosed.length-1;i>=0;i--){if(autoClosed[i].pnl<0)streak++;else break;}
+ if(streak>=3)return '3 losses in a row. Auto paused — review journal before restarting.';
+ return '';
+}
+
+loadState();refreshMarkets();refreshAnalysis();loadChart();renderHistory();
+setInterval(refreshMarkets,5000);
+setInterval(refreshAnalysis,60000);
 renderAccount();
+renderAutoTrading();
 </script>
 </body>
 </html>
