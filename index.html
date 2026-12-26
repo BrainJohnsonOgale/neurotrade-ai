@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>OGMTrade AI | v0.7.3</title>
+<title>OGMTrade AI | v0.7.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#eef3ff;font-family:Arial,sans-serif}
@@ -77,7 +77,7 @@ input[type=number]{max-width:100%;width:100%}
   <div class="logo">OGMTRADE <span>AI</span></div>
   <div class="muted">BY OGALE MICHAEL</div>
  </div>
- <div class="version">VERSION 0.7.3 · AUTOMATED PAPER TRADING</div>
+ <div class="version">VERSION 0.7.4 · AUTOMATED PAPER TRADING</div>
 </header>
 <main>
  <h1>AI Market Intelligence Dashboard</h1>
@@ -120,7 +120,7 @@ input[type=number]{max-width:100%;width:100%}
   <h2>Market Opportunity Scanner</h2>
   <div class="muted">Compares all four tracked assets across the eight timeframes.</div>
   <div id="opportunityScanner" class="grid" style="margin-top:13px"><div class="signal-card">Waiting for scan...</div></div>
-  <div class="notice">Version 0.7.3 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
+  <div class="notice">Version 0.7.4 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
  </section>
 
  <section class="panel">
@@ -189,7 +189,7 @@ input[type=number]{max-width:100%;width:100%}
   <div class="muted" id="autoStatus" style="margin-top:12px">Engine stopped. No simulated orders will be opened until you start it.</div>
   <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Asset</th><th>Side</th><th>Entry</th><th>Stop</th><th>Target</th><th>Unrealized P&amp;L</th></tr></thead><tbody id="autoPositions"><tr><td colspan="6">No automated paper trades.</td></tr></tbody></table></div>
   <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Time</th><th>Asset</th><th>Side</th><th>Exit</th><th>Result</th><th>Reason</th></tr></thead><tbody id="autoHistory"><tr><td colspan="6">No completed automated trades.</td></tr></tbody></table></div>
-  <div class="notice">Simulation rules: maximum two concurrent positions; default 1% virtual-account risk per trade; stop = 1.5 x ATR (15m), target is 2R, fees 0.1% each side + 0.05% slippage deducted. A trade requires at least 6 of 8 timeframes, the selected directional agreement threshold, and 15m+1h trigger, 1D/4H must support and never oppose, directional agreement counted among BUY/SELL signals only. Stops and targets are checked when prices refresh. Fees, slippage and intrabar order are simplified, so results are not a reliable forecast of live performance.</div>
+  <div class="notice">Simulation rules: maximum two concurrent positions; default 1% virtual-account risk per trade; stop = 1.5 x ATR (15m), target is 2R, fees 0.1% each side + 0.05% slippage included inside position sizing, trades rejected if costs exceed 0.45R, minimum stop 0.6%. A trade requires at least 6 of 8 timeframes, the selected directional agreement threshold, and 15m+1h trigger, 1D/4H must support and never oppose, directional agreement counted among BUY/SELL signals only. Stops and targets are checked when prices refresh. Fees, slippage and intrabar order are simplified, so results are not a reliable forecast of live performance.</div>
  </section>
  <section class="panel">
   <h2>Open Positions</h2>
@@ -206,9 +206,9 @@ input[type=number]{max-width:100%;width:100%}
   </table></div>
  </section>
  <div class="notice"><strong>OGMTrade AI — Development Notice</strong><br>
- Version 0.7.3 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
+ Version 0.7.4 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
 </main>
-<footer>OGMTrade AI v0.7.3 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
+<footer>OGMTrade AI v0.7.4 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
 
 <script>
 const assets=[
@@ -459,7 +459,7 @@ function toggleAutoTrading(){
 }
 function estimateStopDistance(symbol,entry){
  const x=(multiAnalyses[symbol]||{})["15m"];
- if(x&&x.atr>0)return Math.max(1.5*x.atr,entry*0.003);
+ if(x&&x.atr>0)return Math.max(1.5*x.atr,entry*0.006);
  return entry*0.012;
 }
 function regimeFor(symbol){
@@ -490,6 +490,7 @@ function evaluateSetup(symbol){
  if(!reg.ok)reasons.push(reg.label);
  if(Date.now()<(cooldowns[symbol]||0))reasons.push('cooldown');
  if(autoPositions.some(x=>x.symbol===symbol))reasons.push('already open');
+ const px=prices[symbol]?.price; if(px){const dist=estimateStopDistance(symbol,px);const costR=(px*(2*FEE+SLIP))/dist; if(costR>0.45)reasons.push('stop too tight, costs '+costR.toFixed(2)+'R');}
  return {agg,reg,reasons,ready:reasons.length===0};
 }
 function scanAutoOpportunities(){
@@ -503,7 +504,7 @@ function scanAutoOpportunities(){
   const symbol=item.asset.symbol,p=prices[symbol];if(!p)continue;
   const side=item.agg.signal,entry=p.price*(1+(side==='BUY'?SLIP:-SLIP)),dist=estimateStopDistance(symbol,entry);
   const riskPct=Number(document.getElementById("autoRisk").value||1),riskCash=autoBalance*riskPct/100;
-  const qty=riskCash/dist;if(!Number.isFinite(qty)||qty<=0)continue;
+  const qty=riskCash/(dist+entry*(2*FEE+SLIP));if(!Number.isFinite(qty)||qty<=0)continue;
   autoPositions.push({symbol,side,entry,stop:side==="BUY"?entry-dist:entry+dist,target:side==="BUY"?entry+dist*2:entry-dist*2,qty,riskCash,opened:new Date().toLocaleString(),agreement:item.agg.agreement,regime:regimeFor(symbol).label});
   document.getElementById("autoStatus").textContent="Simulated "+side+" opened for "+assetName(symbol)+" after multi-timeframe confirmation.";
  }
@@ -559,10 +560,14 @@ function renderStats(){
  const box=(l,v)=>`<div class="risk-box"><span class="small-label">${l}</span><strong>${v}</strong></div>`;
  el.innerHTML=box('Win rate',autoClosed.length?(wins.length/autoClosed.length*100).toFixed(1)+'%':'—')+box('Wins / Losses',wins.length+' / '+losses.length)+box('Profit factor',gl?(gw/gl).toFixed(2):(gw?'∞':'—'))+box('Expectancy',exp.toFixed(2)+'R')+box('Max drawdown',dd.toFixed(1)+'%')+box('Sample',autoClosed.length<30?autoClosed.length+' / 30 min':autoClosed.length+' trades');
 }
-function exportCSV(){
+async function exportCSV(){
  const rows=[['opened','closed','asset','side','entry','exit','stop','target','qty','pnl','fees','R','agreement','regime','reason']];
  autoClosed.forEach(x=>rows.push([x.opened||'',x.time,assetName(x.symbol),x.side,x.entry,x.exit,x.stop,x.target,x.qty,x.pnl,x.fees||'',x.r||'',x.agreement||'',x.regime||'',x.reason]));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='ogmtrade-journal.csv';a.click();
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+ const file=new File([csv],'ogmtrade-journal.csv',{type:'text/csv'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'OGMTrade journal'});return;}catch(e){if(e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(csv);alert('CSV copied. Paste it into a note or spreadsheet.');return;}catch(e){}
+ const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='ogmtrade-journal.csv';a.click();
 }
 function resetAuto(){if(!confirm('Reset auto paper balance and journal?'))return;autoBalance=10000;autoClosed=[];autoPositions=[];cooldowns={};autoRunning=false;saveState();renderAutoTrading();}
 function riskGovernor(){
