@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>OGMTrade AI | v0.7.5</title>
+<title>OGMTrade AI | v0.7.6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:#eef3ff;font-family:Arial,sans-serif}
@@ -77,7 +77,7 @@ input[type=number]{max-width:100%;width:100%}
   <div class="logo">OGMTRADE <span>AI</span></div>
   <div class="muted">BY OGALE MICHAEL</div>
  </div>
- <div class="version">VERSION 0.7.5 · AUTOMATED PAPER TRADING</div>
+ <div class="version">VERSION 0.7.6 · AUTOMATED PAPER TRADING</div>
 </header>
 <main>
  <h1>AI Market Intelligence Dashboard</h1>
@@ -120,7 +120,7 @@ input[type=number]{max-width:100%;width:100%}
   <h2>Market Opportunity Scanner</h2>
   <div class="muted">Compares all four tracked assets across the eight timeframes.</div>
   <div id="opportunityScanner" class="grid" style="margin-top:13px"><div class="signal-card">Waiting for scan...</div></div>
-  <div class="notice">Version 0.7.5 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
+  <div class="notice">Version 0.7.6 adds rule-based automated paper execution. All trades remain virtual; no live orders are placed.</div>
  </section>
 
  <section class="panel">
@@ -206,9 +206,9 @@ input[type=number]{max-width:100%;width:100%}
   </table></div>
  </section>
  <div class="notice"><strong>OGMTrade AI — Development Notice</strong><br>
- Version 0.7.5 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
+ Version 0.7.6 provides live public crypto prices, rule-based multi-timeframe analysis, charting, risk planning and automated virtual trade simulation. It does not use a trained AI model, connect to a trading account, or execute real orders. Educational software only; not financial advice.</div>
 </main>
-<footer>OGMTrade AI v0.7.5 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
+<footer>OGMTrade AI v0.7.6 © 2026 · By Ogale Michael · Multi-Timeframe Intelligence.</footer>
 
 <script>
 const assets=[
@@ -223,19 +223,28 @@ const money=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,max
 const quantity=n=>Number(n).toFixed(6);
 const assetName=s=>(assets.find(a=>a.symbol===s)||{}).ticker||s;
 
+async function fetchTimeout(url,ms){const c=new AbortController();const id=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{signal:c.signal});}finally{clearTimeout(id);}}
 async function getPrice(asset){
- const url="https://data-api.binance.vision/api/v3/ticker/24hr?symbol="+asset.symbol;
- const response=await fetch(url);
+ const url="https://data-api.binance.vision/api/v3/ticker/price?symbol="+asset.symbol;
+ const response=await fetchTimeout(url,4000);
  if(!response.ok)throw new Error("Price request failed");
  const data=await response.json();
- return {price:Number(data.lastPrice),change:Number(data.priceChangePercent)};
+ const prev=prices[asset.symbol];
+ return {price:Number(data.price),change:prev?prev.change:0};
+}
+async function getChange(asset){
+ const url="https://data-api.binance.vision/api/v3/ticker/24hr?symbol="+asset.symbol;
+ const response=await fetchTimeout(url,6000);
+ if(!response.ok)throw new Error("Change request failed");
+ const data=await response.json();
+ if(prices[asset.symbol])prices[asset.symbol].change=Number(data.priceChangePercent);
 }
 const timeframes=["1m","3m","5m","15m","30m","1h","4h","1d"];
 const timeframeLabels={"1m":"1 minute","3m":"3 minutes","5m":"5 minutes","15m":"15 minutes","30m":"30 minutes","1h":"1 hour","4h":"4 hours","1d":"1 day"};
 let multiAnalyses={};
 async function getCandles(asset,interval){
  const url="https://data-api.binance.vision/api/v3/klines?symbol="+asset.symbol+"&interval="+interval+"&limit=100";
- const response=await fetch(url);
+ const response=await fetchTimeout(url,8000);
  if(!response.ok)throw new Error("Historical candle request failed for "+interval);
  const rows=await response.json();
  return rows.map(r=>({open:Number(r[1]),close:Number(r[4]),high:Number(r[2]),low:Number(r[3])}));
@@ -296,7 +305,9 @@ function analyseCandles(candles){
  let atr=trs.slice(-14).reduce((a,b)=>a+b,0)/Math.min(14,trs.length);
  return {last,rsi,ema20,ema50,macd,signal,confidence,trend,reasons,atr,atrPct:last?atr/last*100:0};
 }
+let priceRefreshBusy=false;
 async function refreshMarkets(){
+ if(priceRefreshBusy)return; priceRefreshBusy=true; try{
  const results=await Promise.allSettled(assets.map(getPrice));
  let success=0;
  results.forEach((r,i)=>{if(r.status==="fulfilled"){prices[assets[i].symbol]=r.value;success++;}});
@@ -306,8 +317,10 @@ async function refreshMarkets(){
  else if(success>0){connection.textContent="Partially connected: "+success+"/4 markets";dot.style.background="#f5c45e";}
  else{connection.textContent="Market data unavailable — check internet connection";dot.style.background="#ff7185";}
  if(success>0){lastPriceAt=Date.now();} if(success>0)document.getElementById("updated").textContent="Last updated: "+new Date().toLocaleTimeString();
+}finally{priceRefreshBusy=false;}
 }
 async function refreshAnalysis(){
+ Promise.allSettled(assets.map(getChange)).then(()=>renderMarkets());
  const status=document.getElementById("analysisStatus");
  status.textContent="Scanning 8 timeframes across BTC, ETH, BNB and SOL...";
  const jobs=[];
